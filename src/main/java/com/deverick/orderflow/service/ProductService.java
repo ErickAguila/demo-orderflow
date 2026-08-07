@@ -1,0 +1,62 @@
+package com.deverick.orderflow.service;
+
+import com.deverick.orderflow.dto.CreateProductRequest;
+import com.deverick.orderflow.dto.ProductResponse;
+import com.deverick.orderflow.entity.Product;
+import com.deverick.orderflow.mapper.ProductMapper;
+import com.deverick.orderflow.repository.ProductRepository;
+import com.deverick.orderflow.shared.exception.DuplicateResourceException;
+import com.deverick.orderflow.shared.exception.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
+
+    public ProductService(
+            ProductRepository productRepository,
+            ProductMapper productMapper
+    ) {
+        this.productRepository = productRepository;
+        this.productMapper = productMapper;
+    }
+
+    @Transactional
+    public ProductResponse create(CreateProductRequest request) {
+        String normalizedSku = request.sku().trim().toUpperCase();
+
+        if (productRepository.existsBySkuIgnoreCase(normalizedSku)) {
+            throw new DuplicateResourceException(
+                    "Ya existe un producto con el SKU " + normalizedSku
+            );
+        }
+
+        Product product = productMapper.toEntity(request);
+        Product savedProduct = productRepository.save(product);
+
+        return productMapper.toResponse(savedProduct);
+    }
+
+    @Transactional(readOnly = true)
+    public ProductResponse findById(UUID id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe un producto con id " + id
+                ));
+
+        return productMapper.toResponse(product);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> findAll(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(productMapper::toResponse);
+    }
+}
