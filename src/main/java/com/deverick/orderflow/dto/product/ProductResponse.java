@@ -1,4 +1,4 @@
-package com.deverick.orderflow.dto;
+package com.deverick.orderflow.dto.product;
 
 import java.math.BigDecimal;
 import java.time.Instant;

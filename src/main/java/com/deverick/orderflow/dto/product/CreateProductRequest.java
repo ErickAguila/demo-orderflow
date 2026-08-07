@@ -1,4 +1,4 @@
-package com.deverick.orderflow.dto;
+package com.deverick.orderflow.dto.product;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

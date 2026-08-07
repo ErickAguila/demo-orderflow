@@ -1,7 +1,7 @@
 package com.deverick.orderflow.service;
 
-import com.deverick.orderflow.dto.CreateProductRequest;
-import com.deverick.orderflow.dto.ProductResponse;
+import com.deverick.orderflow.dto.product.CreateProductRequest;
+import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;

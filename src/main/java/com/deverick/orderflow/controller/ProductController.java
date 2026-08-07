@@ -1,7 +1,7 @@
 package com.deverick.orderflow.controller;
 
-import com.deverick.orderflow.dto.CreateProductRequest;
-import com.deverick.orderflow.dto.ProductResponse;
+import com.deverick.orderflow.dto.product.CreateProductRequest;
+import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;

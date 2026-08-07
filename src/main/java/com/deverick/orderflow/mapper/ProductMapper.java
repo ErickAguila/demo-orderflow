@@ -1,7 +1,7 @@
 package com.deverick.orderflow.mapper;
 
-import com.deverick.orderflow.dto.CreateProductRequest;
-import com.deverick.orderflow.dto.ProductResponse;
+import com.deverick.orderflow.dto.product.CreateProductRequest;
+import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.entity.Product;
 import org.springframework.stereotype.Component;
 
