@@ -3,6 +3,7 @@ package com.deverick.orderflow.shared.exception;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -93,6 +94,35 @@ public class GlobalExceptionHandler {
                 "https://api.orderflow.dev/errors/data-conflict"
         ));
         problem.setProperty("timestamp", Instant.now());
+
+        return problem;
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ProblemDetail handleOptimisticLock(
+            ObjectOptimisticLockingFailureException exception
+    ) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.CONFLICT,
+                        "El recurso fue modificado por otro proceso. "
+                                + "Recarga la información e intenta nuevamente."
+                );
+
+        problem.setTitle(
+                "Conflicto de concurrencia"
+        );
+
+        problem.setType(
+                URI.create(
+                        "https://api.orderflow.dev/errors/concurrency-conflict"
+                )
+        );
+
+        problem.setProperty(
+                "timestamp",
+                Instant.now()
+        );
 
         return problem;
     }

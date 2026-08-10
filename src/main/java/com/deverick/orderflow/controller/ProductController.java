@@ -2,18 +2,14 @@ package com.deverick.orderflow.controller;
 
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
+import com.deverick.orderflow.dto.product.UpdateProductRequest;
 import com.deverick.orderflow.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
@@ -61,5 +57,15 @@ public class ProductController {
             ) Pageable pageable
     ) {
         return ResponseEntity.ok(productService.findAll(pageable));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateProductRequest request
+    ) {
+        return ResponseEntity.ok(
+                productService.update(id, request)
+        );
     }
 }

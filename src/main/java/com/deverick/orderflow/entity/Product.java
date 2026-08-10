@@ -40,8 +40,6 @@ public class Product {
     * @Version:
     * Implementa control de concurrencia optimista. Cuando dos procesos intenten actualizar simultáneamente el mismo
     * producto, Hibernate podrá detectar que uno trabaja sobre una versión antigua.
-    * Todavía no lo utilizaremos directamente, pero dejamos el modelo preparado para cuando implementemos
-    * la actualización.
     * */
     @Column(nullable = false)
     private Long version;
@@ -52,9 +50,17 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-//    protected Product() {
-//        // Constructor requerido por JPA.
-//    }
+    public void update(
+            String sku,
+            String name,
+            String description,
+            BigDecimal price
+    ) {
+        this.sku = sku;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+    }
 
     @PrePersist
     void prePersist() {

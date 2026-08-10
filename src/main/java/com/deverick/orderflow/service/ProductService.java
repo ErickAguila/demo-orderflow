@@ -2,6 +2,7 @@ package com.deverick.orderflow.service;
 
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
+import com.deverick.orderflow.dto.product.UpdateProductRequest;
 import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;
@@ -58,5 +59,39 @@ public class ProductService {
     public Page<ProductResponse> findAll(Pageable pageable) {
         return productRepository.findAll(pageable)
                 .map(productMapper::toResponse);
+    }
+
+    @Transactional
+    public ProductResponse update(
+            UUID id,
+            UpdateProductRequest request
+    ) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe un producto con id " + id
+                ));
+
+        String normalizedSku =
+                request.sku().trim().toUpperCase();
+
+        if (productRepository.existsBySkuIgnoreCaseAndIdNot(
+                normalizedSku,
+                id
+        )) {
+            throw new DuplicateResourceException(
+                    "Ya existe un producto con el SKU "
+                            + normalizedSku
+            );
+        }
+
+        productMapper.updateEntity(
+                request,
+                product
+        );
+
+        Product savedProduct =
+                productRepository.save(product);
+
+        return productMapper.toResponse(savedProduct);
     }
 }

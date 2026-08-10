@@ -18,4 +18,9 @@ La interfaz de repositorio evita escribir manualmente un DAO para las operacione
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     boolean existsBySkuIgnoreCase(String sku);
+
+    boolean existsBySkuIgnoreCaseAndIdNot(
+            String sku,
+            UUID id
+    );
 }

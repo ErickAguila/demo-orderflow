@@ -2,9 +2,12 @@ package com.deverick.orderflow.service;
 
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
+import com.deverick.orderflow.dto.product.UpdateProductRequest;
 import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;
+import com.deverick.orderflow.shared.exception.DuplicateResourceException;
+import com.deverick.orderflow.shared.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,13 +16,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 // Patrón AAA: Arrange, Act, Assert
 @ExtendWith(MockitoExtension.class)
@@ -109,5 +111,146 @@ class ProductServiceTest {
 
         verify(productRepository)
                 .save(product);
+    }
+
+    @Test
+    void shouldUpdateProductSuccessfully() {
+
+        // Arrange
+        UUID id = UUID.randomUUID();
+
+        UpdateProductRequest request =
+                new UpdateProductRequest(
+                        "notebook-001",
+                        "Notebook actualizado",
+                        "Nueva descripción",
+                        new BigDecimal("1399990")
+                );
+
+        Product product = Product.builder()
+                .sku("NOTEBOOK-001")
+                .name("Notebook")
+                .description("Descripción anterior")
+                .price(new BigDecimal("1299990"))
+                .build();
+
+        ProductResponse expectedResponse =
+                new ProductResponse(
+                        id,
+                        "NOTEBOOK-001",
+                        "Notebook actualizado",
+                        "Nueva descripción",
+                        new BigDecimal("1399990"),
+                        true,
+                        1L,
+                        Instant.now(),
+                        Instant.now()
+                );
+
+        when(productRepository.findById(id))
+                .thenReturn(Optional.of(product));
+
+        when(
+                productRepository
+                        .existsBySkuIgnoreCaseAndIdNot(
+                                "NOTEBOOK-001",
+                                id
+                        )
+        ).thenReturn(false);
+
+        when(productRepository.save(product))
+                .thenReturn(product);
+
+        when(productMapper.toResponse(product))
+                .thenReturn(expectedResponse);
+
+        // Act
+        ProductResponse response =
+                productService.update(id, request);
+
+        // Assert
+        assertNotNull(response);
+
+        assertEquals(
+                "Notebook actualizado",
+                response.name()
+        );
+
+        verify(productRepository)
+                .findById(id);
+
+        verify(productMapper)
+                .updateEntity(request, product);
+
+        verify(productRepository)
+                .save(product);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingNonExistingProduct() {
+
+        UUID id = UUID.randomUUID();
+
+        UpdateProductRequest request =
+                new UpdateProductRequest(
+                        "NOTEBOOK-001",
+                        "Notebook",
+                        null,
+                        new BigDecimal("1000000")
+                );
+
+        when(productRepository.findById(id))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> productService.update(id, request)
+        );
+
+        verify(
+                productRepository,
+                never()
+        ).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingToExistingSku() {
+
+        UUID id = UUID.randomUUID();
+        Product product = Product.builder()
+                .sku("OLD-001")
+                .name("Notebook")
+                .description(null)
+                .price(new BigDecimal("1000000"))
+                .build();
+
+        UpdateProductRequest request =
+                new UpdateProductRequest(
+                        "OTHER-001",
+                        "Notebook",
+                        null,
+                        new BigDecimal("1000000")
+                );
+
+        when(productRepository.findById(id))
+                .thenReturn(Optional.of(product));
+
+        when(
+                productRepository
+                        .existsBySkuIgnoreCaseAndIdNot(
+                                "OTHER-001",
+                                id
+                        )
+        ).thenReturn(true);
+
+        assertThrows(
+                DuplicateResourceException.class,
+                () -> productService.update(id, request)
+        );
+
+        verify(
+                productRepository,
+                never()
+        ).save(any());
     }
 }

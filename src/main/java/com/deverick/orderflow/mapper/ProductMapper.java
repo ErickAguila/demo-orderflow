@@ -2,6 +2,7 @@ package com.deverick.orderflow.mapper;
 
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
+import com.deverick.orderflow.dto.product.UpdateProductRequest;
 import com.deverick.orderflow.entity.Product;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,18 @@ public class ProductMapper {
                 product.getVersion(),
                 product.getCreatedAt(),
                 product.getUpdatedAt()
+        );
+    }
+
+    public void updateEntity(
+            UpdateProductRequest request,
+            Product product
+    ) {
+        product.update(
+                request.sku().trim().toUpperCase(),
+                request.name().trim(),
+                normalizeDescription(request.description()),
+                request.price()
         );
     }
 
