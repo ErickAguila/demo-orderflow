@@ -3,6 +3,7 @@ package com.deverick.orderflow.controller;
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.dto.product.UpdateProductRequest;
+import com.deverick.orderflow.dto.product.UpdateProductStatusRequest;
 import com.deverick.orderflow.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -51,12 +52,20 @@ public class ProductController {
 
     @GetMapping
     public ResponseEntity<Page<ProductResponse>> findAll(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Boolean active,
             @PageableDefault(
                     size = 10,
                     sort = "name"
             ) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.findAll(pageable));
+        return ResponseEntity.ok(
+                productService.findAll(
+                        name,
+                        active,
+                        pageable
+                )
+        );
     }
 
     @PutMapping("/{id}")
@@ -66,6 +75,16 @@ public class ProductController {
     ) {
         return ResponseEntity.ok(
                 productService.update(id, request)
+        );
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ProductResponse> updateStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateProductStatusRequest request
+    ) {
+        return ResponseEntity.ok(
+                productService.updateStatus(id, request)
         );
     }
 }

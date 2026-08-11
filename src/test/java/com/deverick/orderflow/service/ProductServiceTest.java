@@ -3,6 +3,7 @@ package com.deverick.orderflow.service;
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.dto.product.UpdateProductRequest;
+import com.deverick.orderflow.dto.product.UpdateProductStatusRequest;
 import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;
@@ -252,5 +253,56 @@ class ProductServiceTest {
                 productRepository,
                 never()
         ).save(any());
+    }
+
+    @Test
+    void shouldDeactivateProductSuccessfully() {
+
+        UUID id = UUID.randomUUID();
+
+        Product product = Product.builder()
+                .name("NOTEBOOK-001")
+                .description("Notebook")
+                .price(new BigDecimal("1000000"))
+                .build();
+
+        UpdateProductStatusRequest request =
+                new UpdateProductStatusRequest(false);
+
+        ProductResponse expectedResponse =
+                new ProductResponse(
+                        id,
+                        "NOTEBOOK-001",
+                        "Notebook",
+                        null,
+                        new BigDecimal("1000000"),
+                        false,
+                        1L,
+                        Instant.now(),
+                        Instant.now()
+                );
+
+        when(productRepository.findById(id))
+                .thenReturn(Optional.of(product));
+
+        when(productRepository.save(product))
+                .thenReturn(product);
+
+        when(productMapper.toResponse(product))
+                .thenReturn(expectedResponse);
+
+        ProductResponse response =
+                productService.updateStatus(
+                        id,
+                        request
+                );
+
+        assertFalse(response.active());
+
+        verify(productRepository)
+                .findById(id);
+
+        verify(productRepository)
+                .save(product);
     }
 }

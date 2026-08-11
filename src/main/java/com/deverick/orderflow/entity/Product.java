@@ -62,6 +62,14 @@ public class Product {
         this.price = price;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
     @PrePersist
     void prePersist() {
         Instant now = Instant.now();

@@ -3,6 +3,7 @@ package com.deverick.orderflow.service;
 import com.deverick.orderflow.dto.product.CreateProductRequest;
 import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.dto.product.UpdateProductRequest;
+import com.deverick.orderflow.dto.product.UpdateProductStatusRequest;
 import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;
@@ -56,9 +57,38 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> findAll(Pageable pageable) {
-        return productRepository.findAll(pageable)
-                .map(productMapper::toResponse);
+    public Page<ProductResponse> findAll(
+            String name,
+            Boolean active,
+            Pageable pageable
+    ) {
+        Page<Product> products;
+        boolean hasName =
+                name != null && !name.isBlank();
+        if (hasName && active != null) {
+            products = productRepository
+                            .findByNameContainingIgnoreCaseAndActive(
+                                    name.trim(),
+                                    active,
+                                    pageable
+                            );
+        } else if (hasName) {
+            products = productRepository
+                            .findByNameContainingIgnoreCase(
+                                    name.trim(),
+                                    pageable
+                            );
+        } else if (active != null) {
+            products = productRepository.findByActive(
+                            active,
+                            pageable
+                    );
+        } else {
+            products = productRepository.findAll(pageable);
+        }
+        return products.map(
+                productMapper::toResponse
+        );
     }
 
     @Transactional
@@ -91,6 +121,27 @@ public class ProductService {
 
         Product savedProduct =
                 productRepository.save(product);
+
+        return productMapper.toResponse(savedProduct);
+    }
+
+    @Transactional
+    public ProductResponse updateStatus(
+            UUID id,
+            UpdateProductStatusRequest request
+    ) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe un producto con id " + id
+                ));
+
+        if (request.active()) {
+            product.activate();
+        } else {
+            product.deactivate();
+        }
+
+        Product savedProduct = productRepository.save(product);
 
         return productMapper.toResponse(savedProduct);
     }
