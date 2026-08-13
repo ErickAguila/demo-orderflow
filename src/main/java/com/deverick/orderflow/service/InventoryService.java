@@ -91,6 +91,16 @@ public class InventoryService {
         return inventoryMapper.toResponse(saved);
     }
 
+    @Transactional
+    public void reserveStock(UUID productId, int quantity) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.reserve(quantity);
+
+        inventoryRepository.save(inventory);
+    }
+
     private Inventory findInventory(UUID productId) {
         return inventoryRepository.findByProductId(productId).orElseThrow(() -> new ResourceNotFoundException("No existe inventario para el producto " + productId));
     }
