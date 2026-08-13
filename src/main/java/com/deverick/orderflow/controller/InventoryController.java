@@ -33,4 +33,19 @@ public class InventoryController {
     public ResponseEntity<InventoryResponse> decrease(@PathVariable UUID productId, @Valid @RequestBody StockMovementRequest request) {
         return ResponseEntity.ok(inventoryService.decrease(productId, request));
     }
+
+    @PostMapping("/{productId}/reserve")
+    public ResponseEntity<InventoryResponse> reserve(@PathVariable UUID productId, @Valid @RequestBody StockMovementRequest request) {
+        return ResponseEntity.ok(inventoryService.reserve(productId, request));
+    }
+
+    @PostMapping("/{productId}/release")
+    public ResponseEntity<InventoryResponse> release(@PathVariable UUID productId, @Valid @RequestBody StockMovementRequest request) {
+        return ResponseEntity.ok(inventoryService.release(productId, request));
+    }
+
+    @PostMapping("/{productId}/confirm")
+    public ResponseEntity<InventoryResponse> confirm(@PathVariable UUID productId, @Valid @RequestBody StockMovementRequest request) {
+        return ResponseEntity.ok(inventoryService.confirm(productId, request));
+    }
 }

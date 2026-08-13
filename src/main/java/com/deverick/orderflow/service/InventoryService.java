@@ -55,6 +55,42 @@ public class InventoryService {
         return inventoryMapper.toResponse(saved);
     }
 
+    @Transactional
+    public InventoryResponse reserve(UUID productId, StockMovementRequest request) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.reserve(request.quantity());
+
+        Inventory saved = inventoryRepository.save(inventory);
+
+        return inventoryMapper.toResponse(saved);
+    }
+
+    @Transactional
+    public InventoryResponse release(UUID productId, StockMovementRequest request) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.release(request.quantity());
+
+        Inventory saved = inventoryRepository.save(inventory);
+
+        return inventoryMapper.toResponse(saved);
+    }
+
+    @Transactional
+    public InventoryResponse confirm(UUID productId, StockMovementRequest request) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.confirm(request.quantity());
+
+        Inventory saved = inventoryRepository.save(inventory);
+
+        return inventoryMapper.toResponse(saved);
+    }
+
     private Inventory findInventory(UUID productId) {
         return inventoryRepository.findByProductId(productId).orElseThrow(() -> new ResourceNotFoundException("No existe inventario para el producto " + productId));
     }

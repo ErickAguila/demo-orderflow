@@ -1,6 +1,7 @@
 package com.deverick.orderflow.entity;
 
 import com.deverick.orderflow.shared.exception.InsufficientStockException;
+import com.deverick.orderflow.shared.exception.InvalidReservationException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -70,21 +71,63 @@ public class Inventory {
     }
 
     public void increase(int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad debe ser mayor que cero");
-        }
-        this.availableQuantity += quantity;
+        validatePositiveQuantity(quantity);
+        availableQuantity += quantity;
     }
 
     public void decrease(int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad debe ser mayor que cero");
+        validatePositiveQuantity(quantity);
+
+        if (quantity > availableQuantity) {
+            throw new InsufficientStockException(
+                    "Stock insuficiente. Disponible: "
+                            + availableQuantity
+                            + ", solicitado: "
+                            + quantity
+            );
         }
+
+        availableQuantity -= quantity;
+    }
+
+    public void reserve(int quantity) {
+
+        validatePositiveQuantity(quantity);
 
         if (quantity > availableQuantity) {
             throw new InsufficientStockException("Stock insuficiente. Disponible: " + availableQuantity + ", solicitado: " + quantity);
         }
 
-        this.availableQuantity -= quantity;
+        availableQuantity -= quantity;
+        reservedQuantity += quantity;
+    }
+
+    public void release(int quantity) {
+
+        validatePositiveQuantity(quantity);
+
+        if (quantity > reservedQuantity) {
+            throw new InvalidReservationException("No existen suficientes unidades reservadas");
+        }
+
+        reservedQuantity -= quantity;
+        availableQuantity += quantity;
+    }
+
+    public void confirm(int quantity) {
+
+        validatePositiveQuantity(quantity);
+
+        if (quantity > reservedQuantity) {
+            throw new InvalidReservationException("No existen suficientes unidades reservadas");
+        }
+
+        reservedQuantity -= quantity;
+    }
+
+    private void validatePositiveQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser mayor que cero");
+        }
     }
 }
