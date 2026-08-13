@@ -75,15 +75,19 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidReservationException.class)
     public ProblemDetail handleInvalidReservation(InvalidReservationException exception) {
-
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
-
         problem.setTitle("Reserva de inventario inválida");
-
         problem.setType(URI.create("https://api.orderflow.dev/errors/invalid-reservation"));
-
         problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
 
+    @ExceptionHandler(InvalidOrderStatusException.class)
+    public ProblemDetail handleInvalidOrderStatus(InvalidOrderStatusException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problem.setTitle("Estado de pedido inválido");
+        problem.setType(URI.create("https://api.orderflow.dev/errors/invalid-order-status"));
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 }

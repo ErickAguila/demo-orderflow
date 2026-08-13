@@ -101,6 +101,26 @@ public class InventoryService {
         inventoryRepository.save(inventory);
     }
 
+    @Transactional
+    public void releaseStock(UUID productId, int quantity) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.release(quantity);
+
+        inventoryRepository.save(inventory);
+    }
+
+    @Transactional
+    public void confirmStock(UUID productId, int quantity) {
+
+        Inventory inventory = findInventory(productId);
+
+        inventory.confirm(quantity);
+
+        inventoryRepository.save(inventory);
+    }
+
     private Inventory findInventory(UUID productId) {
         return inventoryRepository.findByProductId(productId).orElseThrow(() -> new ResourceNotFoundException("No existe inventario para el producto " + productId));
     }

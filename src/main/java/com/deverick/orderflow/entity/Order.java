@@ -1,5 +1,6 @@
 package com.deverick.orderflow.entity;
 
+import com.deverick.orderflow.shared.exception.InvalidOrderStatusException;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -113,6 +114,24 @@ public class Order {
 
     public List<OrderItem> getItems() {
         return List.copyOf(items);
+    }
+
+    public void markAsPaid() {
+
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new InvalidOrderStatusException("No se puede marcar como pagado un pedido con estado " + status);
+        }
+
+        status = OrderStatus.PAID;
+    }
+
+    public void cancel() {
+
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new InvalidOrderStatusException("No se puede cancelar un pedido con estado " + status);
+        }
+
+        status = OrderStatus.CANCELLED;
     }
 
 }

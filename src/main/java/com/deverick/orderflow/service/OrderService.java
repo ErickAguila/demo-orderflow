@@ -48,7 +48,7 @@ public class OrderService {
             /*
              * Reserva stock.
              */
-            inventoryService.reserveStock(product.getId(), itemRequest.quantity());
+            inventoryService.reserveStock(itemRequest.productId(), itemRequest.quantity());
 
             /*
              * Creamos snapshot del producto.
@@ -69,6 +69,23 @@ public class OrderService {
         Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No existe un pedido con id " + id));
 
         return orderMapper.toResponse(order);
+    }
+
+    @Transactional
+    public OrderResponse cancel(UUID orderId) {
+
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new ResourceNotFoundException("No existe un pedido con id " + orderId));
+
+        order.cancel();
+
+        for (OrderItem item : order.getItems()) {
+
+            inventoryService.releaseStock(item.getProduct().getId(), item.getQuantity());
+        }
+
+        Order savedOrder = orderRepository.save(order);
+
+        return orderMapper.toResponse(savedOrder);
     }
 
     private String generateOrderNumber() {

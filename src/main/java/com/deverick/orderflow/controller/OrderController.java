@@ -17,44 +17,24 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    public OrderController(
-            OrderService orderService
-    ) {
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> create(
-            @Valid @RequestBody
-            CreateOrderRequest request,
-            UriComponentsBuilder uriBuilder
-    ) {
-
-        OrderResponse order =
-                orderService.create(request);
-
-        URI location =
-                uriBuilder
-                        .path(
-                                "/api/v1/orders/{id}"
-                        )
-                        .buildAndExpand(
-                                order.id()
-                        )
-                        .toUri();
-
-        return ResponseEntity
-                .created(location)
-                .body(order);
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request, UriComponentsBuilder uriBuilder) {
+        OrderResponse order = orderService.create(request);
+        URI location = uriBuilder.path("/api/v1/orders/{id}").buildAndExpand(order.id()).toUri();
+        return ResponseEntity.created(location).body(order);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> findById(
-            @PathVariable UUID id
-    ) {
+    public ResponseEntity<OrderResponse> findById(@PathVariable UUID id) {
+        return ResponseEntity.ok(orderService.findById(id));
+    }
 
-        return ResponseEntity.ok(
-                orderService.findById(id)
-        );
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponse> cancel(@PathVariable UUID id) {
+        return ResponseEntity.ok(orderService.cancel(id));
     }
 }
