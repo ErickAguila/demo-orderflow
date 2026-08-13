@@ -17,113 +17,59 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleResourceNotFound(
-            ResourceNotFoundException exception
-    ) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-
+    public ProblemDetail handleResourceNotFound(ResourceNotFoundException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         problem.setTitle("Recurso no encontrado");
-        problem.setType(URI.create(
-                "https://api.orderflow.dev/errors/resource-not-found"
-        ));
+        problem.setType(URI.create("https://api.orderflow.dev/errors/resource-not-found"));
         problem.setProperty("timestamp", Instant.now());
-
         return problem;
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
-    public ProblemDetail handleDuplicateResource(
-            DuplicateResourceException exception
-    ) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                exception.getMessage()
-        );
-
+    public ProblemDetail handleDuplicateResource(DuplicateResourceException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         problem.setTitle("Recurso duplicado");
-        problem.setType(URI.create(
-                "https://api.orderflow.dev/errors/duplicate-resource"
-        ));
+        problem.setType(URI.create("https://api.orderflow.dev/errors/duplicate-resource"));
         problem.setProperty("timestamp", Instant.now());
-
         return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidation(
-            MethodArgumentNotValidException exception
-    ) {
+    public ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
         Map<String, String> errors = new LinkedHashMap<>();
-
-        exception.getBindingResult()
-                .getFieldErrors()
-                .forEach(error ->
-                        errors.putIfAbsent(
-                                error.getField(),
-                                error.getDefaultMessage()
-                        )
-                );
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Uno o más campos contienen valores inválidos"
-        );
-
+        exception.getBindingResult().getFieldErrors().forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Uno o más campos contienen valores inválidos");
         problem.setTitle("Error de validación");
-        problem.setType(URI.create(
-                "https://api.orderflow.dev/errors/validation"
-        ));
+        problem.setType(URI.create("https://api.orderflow.dev/errors/validation"));
         problem.setProperty("timestamp", Instant.now());
         problem.setProperty("errors", errors);
-
         return problem;
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation() {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                "La operación viola una restricción de integridad"
-        );
-
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "La operación viola una restricción de integridad");
         problem.setTitle("Conflicto de datos");
-        problem.setType(URI.create(
-                "https://api.orderflow.dev/errors/data-conflict"
-        ));
+        problem.setType(URI.create("https://api.orderflow.dev/errors/data-conflict"));
         problem.setProperty("timestamp", Instant.now());
-
         return problem;
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    public ProblemDetail handleOptimisticLock(
-            ObjectOptimisticLockingFailureException exception
-    ) {
-        ProblemDetail problem =
-                ProblemDetail.forStatusAndDetail(
-                        HttpStatus.CONFLICT,
-                        "El recurso fue modificado por otro proceso. "
-                                + "Recarga la información e intenta nuevamente."
-                );
+    public ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "El recurso fue modificado por otro proceso. " + "Recarga la información e intenta nuevamente.");
+        problem.setTitle("Conflicto de concurrencia");
+        problem.setType(URI.create("https://api.orderflow.dev/errors/concurrency-conflict"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
 
-        problem.setTitle(
-                "Conflicto de concurrencia"
-        );
-
-        problem.setType(
-                URI.create(
-                        "https://api.orderflow.dev/errors/concurrency-conflict"
-                )
-        );
-
-        problem.setProperty(
-                "timestamp",
-                Instant.now()
-        );
-
+    @ExceptionHandler(InsufficientStockException.class)
+    public ProblemDetail handleInsufficientStock(InsufficientStockException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problem.setTitle("Stock insuficiente");
+        problem.setType(URI.create("https://api.orderflow.dev/errors/insufficient-stock"));
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 }

@@ -21,24 +21,11 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     boolean existsBySkuIgnoreCase(String sku);
 
-    boolean existsBySkuIgnoreCaseAndIdNot(
-            String sku,
-            UUID id
-    );
+    boolean existsBySkuIgnoreCaseAndIdNot(String sku, UUID id);
 
-    Page<Product> findByNameContainingIgnoreCase(
-            String name,
-            Pageable pageable
-    );
+    Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
-    Page<Product> findByActive(
-            boolean active,
-            Pageable pageable
-    );
+    Page<Product> findByActive(boolean active, Pageable pageable);
 
-    Page<Product> findByNameContainingIgnoreCaseAndActive(
-            String name,
-            boolean active,
-            Pageable pageable
-    );
+    Page<Product> findByNameContainingIgnoreCaseAndActive(String name, boolean active, Pageable pageable);
 }

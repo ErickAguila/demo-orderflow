@@ -37,10 +37,10 @@ public class Product {
 
     @Version
     /*
-    * @Version:
-    * Implementa control de concurrencia optimista. Cuando dos procesos intenten actualizar simultáneamente el mismo
-    * producto, Hibernate podrá detectar que uno trabaja sobre una versión antigua.
-    * */
+     * @Version:
+     * Implementa control de concurrencia optimista. Cuando dos procesos intenten actualizar simultáneamente el mismo
+     * producto, Hibernate podrá detectar que uno trabaja sobre una versión antigua.
+     * */
     @Column(nullable = false)
     private Long version;
 
@@ -50,12 +50,7 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public void update(
-            String sku,
-            String name,
-            String description,
-            BigDecimal price
-    ) {
+    public void update(String sku, String name, String description, BigDecimal price) {
         this.sku = sku;
         this.name = name;
         this.description = description;

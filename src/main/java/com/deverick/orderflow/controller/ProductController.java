@@ -27,64 +27,31 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponse> create(
-            @Valid @RequestBody CreateProductRequest request,
-            UriComponentsBuilder uriBuilder
-    ) {
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest request, UriComponentsBuilder uriBuilder) {
         ProductResponse product = productService.create(request);
 
-        URI location = uriBuilder
-                .path("/api/v1/products/{id}")
-                .buildAndExpand(product.id())
-                .toUri();
+        URI location = uriBuilder.path("/api/v1/products/{id}").buildAndExpand(product.id()).toUri();
 
-        return ResponseEntity
-                .created(location)
-                .body(product);
+        return ResponseEntity.created(location).body(product);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> findById(
-            @PathVariable UUID id
-    ) {
+    public ResponseEntity<ProductResponse> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(productService.findById(id));
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> findAll(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) Boolean active,
-            @PageableDefault(
-                    size = 10,
-                    sort = "name"
-            ) Pageable pageable
-    ) {
-        return ResponseEntity.ok(
-                productService.findAll(
-                        name,
-                        active,
-                        pageable
-                )
-        );
+    public ResponseEntity<Page<ProductResponse>> findAll(@RequestParam(required = false) String name, @RequestParam(required = false) Boolean active, @PageableDefault(size = 10, sort = "name") Pageable pageable) {
+        return ResponseEntity.ok(productService.findAll(name, active, pageable));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductResponse> update(
-            @PathVariable UUID id,
-            @Valid @RequestBody UpdateProductRequest request
-    ) {
-        return ResponseEntity.ok(
-                productService.update(id, request)
-        );
+    public ResponseEntity<ProductResponse> update(@PathVariable UUID id, @Valid @RequestBody UpdateProductRequest request) {
+        return ResponseEntity.ok(productService.update(id, request));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<ProductResponse> updateStatus(
-            @PathVariable UUID id,
-            @Valid @RequestBody UpdateProductStatusRequest request
-    ) {
-        return ResponseEntity.ok(
-                productService.updateStatus(id, request)
-        );
+    public ResponseEntity<ProductResponse> updateStatus(@PathVariable UUID id, @Valid @RequestBody UpdateProductStatusRequest request) {
+        return ResponseEntity.ok(productService.updateStatus(id, request));
     }
 }
