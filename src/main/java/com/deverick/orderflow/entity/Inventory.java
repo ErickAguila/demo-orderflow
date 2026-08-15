@@ -21,6 +21,10 @@ public class Inventory {
     @Id
     private UUID id;
 
+    /*
+    * fetch = FetchTYPE.lazy
+    * Cuando cargues Inventory, no cargues inmediatamente el Product. Hazlo solo cuando realmente lo necesite.
+    * */
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false, unique = true)
     private Product product;
@@ -42,11 +46,9 @@ public class Inventory {
     private Instant updatedAt;
 
     public Inventory(Product product) {
-        this.id = UUID.randomUUID();
         this.product = product;
         this.availableQuantity = 0;
         this.reservedQuantity = 0;
-        this.version = 0L;
     }
 
     @PrePersist

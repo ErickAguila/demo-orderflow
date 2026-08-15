@@ -60,7 +60,6 @@ public class Order {
     private Instant updatedAt;
 
     public Order(UUID customerId, String orderNumber) {
-        this.id = UUID.randomUUID();
         this.customerId = customerId;
         this.orderNumber = orderNumber;
         this.status = OrderStatus.PENDING_PAYMENT;
@@ -68,8 +67,6 @@ public class Order {
         this.subtotal = BigDecimal.ZERO;
         this.tax = BigDecimal.ZERO;
         this.total = BigDecimal.ZERO;
-
-        this.version = 0L;
     }
 
     public void addItem(OrderItem item) {

@@ -9,10 +9,10 @@ import com.deverick.orderflow.entity.Product;
 import com.deverick.orderflow.mapper.OrderMapper;
 import com.deverick.orderflow.repository.OrderRepository;
 import com.deverick.orderflow.repository.ProductRepository;
+import com.deverick.orderflow.shared.exception.InsufficientStockException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -88,29 +88,45 @@ class OrderServiceTest {
     void shouldNotSaveOrderWhenInventoryReservationFails() {
 
         UUID customerId = UUID.randomUUID();
-
         UUID productAId = UUID.randomUUID();
-
         UUID productBId = UUID.randomUUID();
 
-        Product productA = Product.builder().sku("A-001").name("Producto A").price(new BigDecimal("1000")).build();
+        Product productA = Product.builder()
+                .sku("A-001")
+                .name("Producto A")
+                .active(true)
+                .price(new BigDecimal("1000"))
+            .build();
 
-        Product productB = Product.builder().sku("B-001").name("Producto B").price(new BigDecimal("2000")).build();
+        Product productB = Product.builder()
+                .sku("B-001")
+                .name("Producto B")
+                .active(true)
+                .price(new BigDecimal("2000"))
+            .build();
 
-        CreateOrderRequest request = new CreateOrderRequest(customerId, List.of(new CreateOrderItemRequest(productAId, 1), new CreateOrderItemRequest(productBId, 10)));
+        CreateOrderRequest request = new CreateOrderRequest(customerId,
+                List.of(new CreateOrderItemRequest(productAId, 1),
+                        new CreateOrderItemRequest(productBId, 10)
+                ));
 
         when(productRepository.findById(productAId)).thenReturn(Optional.of(productA));
-
         when(productRepository.findById(productBId)).thenReturn(Optional.of(productB));
 
-        doThrow(new RuntimeException("Stock insuficiente")).when(inventoryService).reserveStock(productBId, 10);
+        doAnswer(invocation -> {
+            UUID productId = invocation.getArgument(0);
 
-        assertThrows(RuntimeException.class, () -> orderService.create(request));
+            if (productBId.equals(productId)) {
+                throw new InsufficientStockException("Stock insuficiente");
+            }
+
+            return null;
+        }).when(inventoryService).reserveStock(any(UUID.class), anyInt());
+
+        assertThrows(InsufficientStockException.class, () -> orderService.create(request));
 
         verify(inventoryService).reserveStock(productAId, 1);
-
         verify(inventoryService).reserveStock(productBId, 10);
-
         verify(orderRepository, never()).save(any());
     }
 
