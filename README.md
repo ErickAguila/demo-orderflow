@@ -172,3 +172,11 @@ Puerto HTTP: 8080
 ```
 
 Estas credenciales son exclusivamente locales. Para otros entornos, utiliza variables de entorno o configuración externa y no almacenes secretos en el repositorio.
+
+## Probar con health check
+
+```text
+http://localhost:8080/actuator/health
+http://localhost:8080/actuator/flyway
+http://localhost:8080/swagger
+```

@@ -1,20 +1,40 @@
 services:
+
   postgres:
     image: postgres:17-alpine
     container_name: orderflow-postgres
     environment:
-      POSTGRES_DB: orderflow
-      POSTGRES_USER: orderflow
-      POSTGRES_PASSWORD: orderflow
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - orderflow_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U orderflow -d orderflow"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U orderflow -d orderflow"
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  orderflow-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orderflow-api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/orderflow
+      DB_USERNAME: orderflow
+      DB_PASSWORD: orderflow
+    ports:
+      - "${APP_PORT}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   orderflow_postgres_data:
