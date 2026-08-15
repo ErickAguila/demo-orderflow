@@ -27,3 +27,23 @@ jobs:
         run: chmod +x mvnw
       - name: Build and run tests
         run: ./mvnw clean verify
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orderflow-jar
+          path: target/*.jar
+          if-no-files-found: error
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs:
+      - build-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t orderflow-api:${{ github.sha }} \
+            .
