@@ -3,12 +3,10 @@ name: OrderFlow CI
 on:
   push:
     branches:
-      - main
-      - develop
+      - test
   pull_request:
     branches:
-      - main
-      - develop
+      - test
 
 jobs:
   build-and-test:
