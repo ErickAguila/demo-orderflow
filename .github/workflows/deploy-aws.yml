@@ -10,22 +10,62 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+
+  # =========================================================
+  # CI
+  # =========================================================
+  test:
+    name: Test application
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: orderflow
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      - name: Run tests
+      - name: Run Maven tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/orderflow
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: postgres
         run: ./mvnw verify
+
+
+  # =========================================================
+  # BUILD + PUSH
+  # =========================================================
+  build-image:
+    name: Build and push Docker image
+    runs-on: ubuntu-latest
+    needs: test
+
+    outputs:
+      image_uri: ${{ steps.image.outputs.image_uri }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -38,24 +78,57 @@ jobs:
         with:
           registry-type: public
 
-      - name: Build and push Docker image
-        id: build-image
-        run: |
-          IMAGE_URI="${{ vars.ECR_REGISTRY}}/${{ vars.ECR_REPOSITORY}}:${{ github.sha }}"
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v3
 
-          docker build \
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Generate image URI
+        id: image
+        run: |
+          IMAGE_URI="${{ vars.ECR_REGISTRY }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}"
+
+          echo "image_uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        run: |
+          docker buildx build \
             --platform linux/arm64 \
-            -t "${IMAGE_URI}" \
+            --tag "${{ steps.image.outputs.image_uri }}" \
+            --load \
             .
 
-          docker push "${IMAGE_URI}"
+      - name: Verify Docker architecture
+        run: |
+          docker image inspect \
+            "${{ steps.image.outputs.image_uri }}" \
+            --format '{{.Os}}/{{.Architecture}}'
 
-          echo "image=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+      - name: Push image to ECR
+        run: |
+          docker push "${{ steps.image.outputs.image_uri }}"
 
-      - name: Download current ECS task definition
+
+  # =========================================================
+  # DEPLOY
+  # =========================================================
+  deploy-ecs:
+    name: Deploy to Amazon ECS
+    runs-on: ubuntu-latest
+    needs: build-image
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Download current task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition "${{ vars.ECS_TASK_DEFINITION_FAMILY}}" \
+            --task-definition "${{ vars.ECS_TASK_DEFINITION_FAMILY }}" \
             --query taskDefinition \
             > task-definition.json
 
@@ -65,12 +138,24 @@ jobs:
         with:
           task-definition: task-definition.json
           container-name: ${{ vars.CONTAINER_NAME }}
-          image: ${{ steps.build-image.outputs.image }}
+          image: ${{ needs.build-image.outputs.image_uri }}
 
-      - name: Deploy to Amazon ECS
+      - name: Deploy task definition to ECS
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           service: ${{ vars.ECS_SERVICE }}
           cluster: ${{ vars.ECS_CLUSTER }}
           wait-for-service-stability: true
+
+      - name: Verify ECS service
+        run: |
+          aws ecs describe-services \
+            --cluster "${{ vars.ECS_CLUSTER }}" \
+            --services "${{ vars.ECS_SERVICE }}" \
+            --query 'services[0].{
+              Status:status,
+              Running:runningCount,
+              Desired:desiredCount,
+              TaskDefinition:taskDefinition
+            }'
