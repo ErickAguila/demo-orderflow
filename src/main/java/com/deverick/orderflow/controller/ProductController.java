@@ -80,4 +80,9 @@ public class ProductController {
     public ResponseEntity<ProductResponse> updateStatus(@PathVariable UUID id, @Valid @RequestBody UpdateProductStatusRequest request) {
         return ResponseEntity.ok(productService.updateStatus(id, request));
     }
+
+    @GetMapping("saludar")
+    public ResponseEntity<String> hellow(){
+        return ResponseEntity.ok("Hola Erick, esto ahora funciona");
+    }
 }
