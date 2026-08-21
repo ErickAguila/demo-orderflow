@@ -18,7 +18,7 @@ Plan de trabajo para completar la aplicación y reforzar los conceptos necesario
 | 4 |  [ ]   | Agregar pruebas de integración con Testcontainers | 🔴 Alta |
 | 5 |  [x]   | Documentar la API con Swagger/OpenAPI | 🔴 Alta |
 | 6 |  [x]   | Dockerizar la aplicación completa | 🔴 Alta |
-| 7 |  [ ]   | Configurar integración continua con GitHub Actions | 🔴 Alta |
+| 7 |  [x]   | Configurar integración continua con GitHub Actions | 🔴 Alta |
 | 8 |  [ ]   | Incorporar Redis | 🟡 Media |
 | 9 |  [ ]   | Incorporar RabbitMQ | 🟠 Media/Alta |
 | 10 |  [ ]   | Mejorar observabilidad con Spring Boot Actuator | 🟡 Media |

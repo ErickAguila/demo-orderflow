@@ -180,3 +180,12 @@ http://localhost:8080/actuator/health
 http://localhost:8080/actuator/flyway
 http://localhost:8080/swagger
 ```
+
+## Comando Docker
+```bach
+docker build -t orderflow-backend .
+
+# Comando para saber la arquitectura de la imagen docker
+docker image inspect orderflow-backend:latest \
+  --format '{{.Os}}/{{.Architecture}}'
+```
