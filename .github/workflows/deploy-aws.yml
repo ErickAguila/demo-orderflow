@@ -3,7 +3,7 @@ name: CI/CD - Deploy OrderFlow to AWS
 on:
   push:
     branches:
-      - main
+      - prod
 
 permissions:
   id-token: write

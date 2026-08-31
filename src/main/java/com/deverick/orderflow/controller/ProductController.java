@@ -5,17 +5,19 @@ import com.deverick.orderflow.dto.product.ProductResponse;
 import com.deverick.orderflow.dto.product.UpdateProductRequest;
 import com.deverick.orderflow.dto.product.UpdateProductStatusRequest;
 import com.deverick.orderflow.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.net.URI;
 import java.util.UUID;
@@ -56,8 +58,14 @@ public class ProductController {
     }
 
     @Operation(summary = "Consultar producto", description = "Obtiene un producto por su identificador")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Producto encontrado"),
+            @ApiResponse(responseCode = "404", description = "No existe un producto con el identificador indicado")
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> findById(@PathVariable UUID id) {
+    public ResponseEntity<ProductResponse> findById(
+            @Parameter(description = "Identificador del producto", example = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            @PathVariable UUID id) {
         return ResponseEntity.ok(productService.findById(id));
     }
 
@@ -65,19 +73,43 @@ public class ProductController {
             Permite consultar productos utilizando
             paginación, ordenamiento y filtros.
             """)
+    @ApiResponse(responseCode = "200", description = "Productos obtenidos correctamente")
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> findAll(@RequestParam(required = false) String name, @RequestParam(required = false) Boolean active, @PageableDefault(size = 10, sort = "name") Pageable pageable) {
+    public ResponseEntity<Page<ProductResponse>> findAll(@Parameter(description = "Filtro por nombre del producto", example = "Notebook")
+                                                         @RequestParam(required = false) String name,
+                                                         @Parameter(description = "Filtro por estado activo del producto", example = "true")
+                                                         @RequestParam(required = false) Boolean active,
+                                                         @ParameterObject
+                                                         @PageableDefault(size = 10, sort = "name") Pageable pageable) {
         return ResponseEntity.ok(productService.findAll(name, active, pageable));
     }
 
     @Operation(summary = "Actualizar producto", description = "Actualiza los datos editables de un producto")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Producto actualizado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos del producto inválidos"),
+            @ApiResponse(responseCode = "404", description = "No existe un producto con el identificador indicado"),
+            @ApiResponse(responseCode = "409", description = "Ya existe un producto con el mismo SKU")
+    })
     @PutMapping("/{id}")
-    public ResponseEntity<ProductResponse> update(@PathVariable UUID id, @Valid @RequestBody UpdateProductRequest request) {
+    public ResponseEntity<ProductResponse> update(
+            @Parameter(description = "Identificador del producto", example = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateProductRequest request) {
         return ResponseEntity.ok(productService.update(id, request));
     }
 
+    @Operation(summary = "Actualizar estado de producto", description = "Activa o desactiva un producto del catálogo")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Estado del producto actualizado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos del estado inválidos"),
+            @ApiResponse(responseCode = "404", description = "No existe un producto con el identificador indicado")
+    })
     @PatchMapping("/{id}/status")
-    public ResponseEntity<ProductResponse> updateStatus(@PathVariable UUID id, @Valid @RequestBody UpdateProductStatusRequest request) {
+    public ResponseEntity<ProductResponse> updateStatus(
+            @Parameter(description = "Identificador del producto", example = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateProductStatusRequest request) {
         return ResponseEntity.ok(productService.updateStatus(id, request));
     }
 

@@ -9,13 +9,17 @@ import com.deverick.orderflow.mapper.ProductMapper;
 import com.deverick.orderflow.repository.ProductRepository;
 import com.deverick.orderflow.shared.exception.DuplicateResourceException;
 import com.deverick.orderflow.shared.exception.ResourceNotFoundException;
+import lombok.extern.log4j.Log4j;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
+@Log4j2
 @Service
 public class ProductService {
 
@@ -59,6 +63,7 @@ public class ProductService {
         } else if (active != null) {
             products = productRepository.findByActive(active, pageable);
         } else {
+            log.info("Consultando por todos los productos");
             products = productRepository.findAll(pageable);
         }
         return products.map(productMapper::toResponse);
